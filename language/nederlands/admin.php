@@ -43,7 +43,6 @@ define("_AM_IMBLOGGING_IMPORT_IMAGES", "Hoofdafbeeldingen kopiëren en in het be
 define("_AM_IMBLOGGING_IMPORT_WITH_COMMENTS", "Reacties importeren");
 define("_AM_IMBLOGGING_IMPORT_TAGS", "Sprockets-tags importeren als imTagging-categorieën");
 define("_AM_IMBLOGGING_IMPORT_START", "Import starten");
-define("_AM_IMBLOGGING_IMPORT_CONTINUE", "Volgende batch importeren");
 define("_AM_IMBLOGGING_IMPORT_REPORT", "Importrapport");
 define("_AM_IMBLOGGING_IMPORT_IMPORTED", "Berichten geïmporteerd: %d");
 define("_AM_IMBLOGGING_IMPORT_COMMENTS", "Reacties geïmporteerd: %d");
@@ -65,3 +64,9 @@ define("_AM_IMBLOGGING_IMPORT_SOURCE_PREFIX_DSC", "Enkel het deel vóór _news_a
 define("_AM_IMBLOGGING_IMPORT_SOURCE_CHECK", "Opnieuw controleren");
 define("_AM_IMBLOGGING_IMPORT_REMAINING", "Nog te importeren berichten: %d");
 define("_AM_IMBLOGGING_IMPORT_REPAIRED", "Bestaande berichten waarvan het leesrecht voor alle groepen is hersteld: %d");
+define("_AM_IMBLOGGING_IMPORT_PROGRESS", "Verwerkte artikels: %d van %d");
+define("_AM_IMBLOGGING_IMPORT_STEP_FAILED", "De import is gestopt omdat een aanvraag mislukte. Hervat om verder te gaan waar het stopte; reeds geïmporteerde artikels worden overgeslagen.");
+define("_AM_IMBLOGGING_IMPORT_RESUME", "Import hervatten");
+define("_AM_IMBLOGGING_IMPORT_NEEDS_JS", "De voortgangsbalk heeft JavaScript nodig. Schakel het in en laad deze pagina opnieuw.");
+define("_AM_IMBLOGGING_IMPORT_NO_RUN", "Er is geen import bezig. Start een nieuwe.");
+define("_AM_IMBLOGGING_IMPORT_BAD_TOKEN", "Het beveiligingstoken is ongeldig of verlopen. Laad de pagina opnieuw en hervat de import.");

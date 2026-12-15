@@ -43,7 +43,6 @@ define("_AM_IMBLOGGING_IMPORT_IMAGES", "Copy lead images and place them in the p
 define("_AM_IMBLOGGING_IMPORT_WITH_COMMENTS", "Import comments");
 define("_AM_IMBLOGGING_IMPORT_TAGS", "Import Sprockets tags as imTagging categories");
 define("_AM_IMBLOGGING_IMPORT_START", "Start import");
-define("_AM_IMBLOGGING_IMPORT_CONTINUE", "Import next batch");
 define("_AM_IMBLOGGING_IMPORT_REPORT", "Import report");
 define("_AM_IMBLOGGING_IMPORT_IMPORTED", "Posts imported: %d");
 define("_AM_IMBLOGGING_IMPORT_COMMENTS", "Comments imported: %d");
@@ -65,3 +64,9 @@ define("_AM_IMBLOGGING_IMPORT_SOURCE_PREFIX_DSC", "Only the part before _news_ar
 define("_AM_IMBLOGGING_IMPORT_SOURCE_CHECK", "Check again");
 define("_AM_IMBLOGGING_IMPORT_REMAINING", "Posts still to import: %d");
 define("_AM_IMBLOGGING_IMPORT_REPAIRED", "Existing posts whose view permission for all groups was restored: %d");
+define("_AM_IMBLOGGING_IMPORT_PROGRESS", "Articles processed: %d of %d");
+define("_AM_IMBLOGGING_IMPORT_STEP_FAILED", "The import stopped because a request failed. Resume to continue where it stopped; articles that were already imported are skipped.");
+define("_AM_IMBLOGGING_IMPORT_RESUME", "Resume the import");
+define("_AM_IMBLOGGING_IMPORT_NEEDS_JS", "The progress bar needs JavaScript. Enable it and reload this page.");
+define("_AM_IMBLOGGING_IMPORT_NO_RUN", "There is no import in progress. Start a new one.");
+define("_AM_IMBLOGGING_IMPORT_BAD_TOKEN", "The security token is invalid or has expired. Reload the page and resume the import.");

@@ -12,6 +12,12 @@ class ImbloggingNewsImporter
 {
     private const BATCH_SIZE = 50;
 
+    /** Seconds after which a step stops taking new articles, so one request stays short */
+    private const TIME_BUDGET = 5;
+
+    /** Skipped titles and error messages kept in the state of a running import */
+    private const LIST_LIMIT = 50;
+
     private const NEWS_DIRNAME = 'news';
 
     private $db;
@@ -187,41 +193,101 @@ class ImbloggingNewsImporter
     }
 
     /**
-     * @return array{
-     *     imported: int,
-     *     skipped: array<int, string>,
-     *     errors: array<int, string>,
-     *     comments: int,
-     *     repaired: int,
-     *     next: int,
-     *     done: bool
-     * }
+     * Start a stepped import: check the source and fix the options
+     *
+     * The state that comes back holds only arrays, strings and numbers, so it fits in a session.
+     * Give it to advance() until it says done.
+     *
+     * @return array<string, mixed>
      */
-    public function import(int $offset = 0): array
+    public function begin(): array
     {
-        $report = [
-            'imported' => 0,
-            'skipped' => [],
-            'errors' => [],
-            'comments' => 0,
-            'repaired' => 0,
-            'next' => $offset,
+        $state = [
             'done' => false,
+            'failed' => false,
+            'cursor' => 0,
+            'processed' => 0,
+            'total' => 0,
+            'label' => '',
+            'mid_warned' => false,
+            'options' => [
+                'tags' => $this->importTags,
+                'comments' => $this->importComments,
+                'images' => $this->importImages,
+                'news_mid' => $this->newsModuleId,
+                'source_prefix' => $this->sourcePrefix,
+            ],
+            'report' => [
+                'imported' => 0,
+                'comments' => 0,
+                'repaired' => 0,
+                'skipped_count' => 0,
+                'skipped' => [],
+                'error_count' => 0,
+                'errors' => [],
+            ],
         ];
 
+        if (!$this->isNewsAvailable()) {
+            $this->addError($state, _AM_IMBLOGGING_IMPORT_NO_NEWS . ' ' . sprintf(_AM_IMBLOGGING_IMPORT_NO_NEWS_TABLE, $this->articleTableName()));
+            $state['done'] = true;
+            $state['failed'] = true;
+
+            return $state;
+        }
+
+        $state['total'] = $this->countArticles();
+        $state['done'] = $state['total'] === 0;
+        $state['label'] = sprintf(_AM_IMBLOGGING_IMPORT_PROGRESS, 0, $state['total']);
+
+        return $state;
+    }
+
+    /**
+     * Build the importer a running import was started with
+     *
+     * @param array<string, mixed> $state
+     */
+    public static function fromState(array $state): self
+    {
+        $options = (array) ($state['options'] ?? []);
+
+        return new self(
+            !empty($options['tags']),
+            !empty($options['comments']),
+            !empty($options['images']),
+            isset($options['news_mid']) ? (int) $options['news_mid'] : null,
+            isset($options['source_prefix']) ? (string) $options['source_prefix'] : null
+        );
+    }
+
+    /**
+     * Import the next few articles, as many as fit in one short request
+     *
+     * @param array<string, mixed> $state
+     * @return array<string, mixed>
+     */
+    public function advance(array $state): array
+    {
+        if ($state['done']) {
+            return $state;
+        }
+
+        $started = microtime(true);
         $sql = sprintf(
-            'SELECT * FROM %s ORDER BY article_id ASC LIMIT %d, %d',
+            'SELECT * FROM %s WHERE article_id > %d ORDER BY article_id ASC LIMIT %d',
             $this->table('news_article'),
-            $offset,
+            (int) $state['cursor'],
             self::BATCH_SIZE
         );
         $result = $this->db->query($sql);
 
         if (!$result) {
-            $report['errors'][] = $this->db->error();
-            $report['done'] = true;
+            $this->addError($state, (string) $this->db->error());
+            $state['done'] = true;
+            $state['failed'] = true;
 
-            return $report;
+            return $state;
         }
 
         $rows = [];
@@ -230,18 +296,68 @@ class ImbloggingNewsImporter
             $rows[] = $row;
         }
 
-        if (($this->importTags || $this->importComments) && $this->resolveNewsModuleId() === null) {
-            $report['errors'][] = _AM_IMBLOGGING_IMPORT_NEWS_MID_UNKNOWN;
+        if (!$state['mid_warned'] && ($this->importTags || $this->importComments) && $this->resolveNewsModuleId() === null) {
+            $this->addError($state, _AM_IMBLOGGING_IMPORT_NEWS_MID_UNKNOWN);
+            $state['mid_warned'] = true;
         }
 
-        $report['next'] = $offset + count($rows);
-        $report['done'] = count($rows) < self::BATCH_SIZE;
+        $chunk = ['imported' => 0, 'skipped' => [], 'errors' => [], 'comments' => 0, 'repaired' => 0];
+        $handled = 0;
 
         foreach ($rows as $row) {
-            $this->importRow($row, $report);
+            $this->importRow($row, $chunk);
+            $state['cursor'] = (int) $row['article_id'];
+            $state['processed']++;
+            $handled++;
+
+            if (microtime(true) - $started > self::TIME_BUDGET) {
+                break;
+            }
         }
 
-        return $report;
+        $report = &$state['report'];
+        $report['imported'] += $chunk['imported'];
+        $report['comments'] += $chunk['comments'];
+        $report['repaired'] += $chunk['repaired'];
+        $report['skipped_count'] += count($chunk['skipped']);
+        $report['skipped'] = array_slice(array_merge($report['skipped'], $chunk['skipped']), 0, self::LIST_LIMIT);
+
+        foreach ($chunk['errors'] as $error) {
+            $this->addError($state, $error);
+        }
+
+        unset($report);
+
+        $state['done'] = $handled === count($rows) && count($rows) < self::BATCH_SIZE;
+        $state['label'] = $state['done'] ? '' : sprintf(_AM_IMBLOGGING_IMPORT_PROGRESS, $state['processed'], $state['total']);
+
+        return $state;
+    }
+
+    /**
+     * How far a stepped import is, as a whole number from 0 to 100
+     *
+     * @param array<string, mixed> $state
+     */
+    public static function percent(array $state): int
+    {
+        if (!empty($state['done'])) {
+            return 100;
+        }
+
+        return $state['total'] > 0 ? (int) min(99, floor(100 * $state['processed'] / $state['total'])) : 0;
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function addError(array &$state, string $message): void
+    {
+        $state['report']['error_count']++;
+
+        if (count($state['report']['errors']) < self::LIST_LIMIT) {
+            $state['report']['errors'][] = $message;
+        }
     }
 
     private function importRow(array $row, array &$report): void
@@ -282,7 +398,7 @@ class ImbloggingNewsImporter
         }
 
         if (!$this->postHandler->insert($post, true)) {
-            $report['errors'][] = "{$title}: {$post->getHtmlErrors()}";
+            $report['errors'][] = "{$title}: " . strip_tags(implode(' ', (array) $post->getErrors()));
 
             return;
         }
@@ -561,6 +677,8 @@ class ImbloggingNewsImporter
             $idMap[(int) $row['com_id']] = $newId;
             $copied++;
 
+            // the root id is only known now; without this the second insert would add the comment again
+            $comment->unsetNew();
             $rootId = $idMap[(int) $row['com_rootid']] ?? $newId;
             $comment->setVar('com_rootid', $rootId);
             $commentHandler->insert($comment);
