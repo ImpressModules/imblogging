@@ -1,0 +1,107 @@
++ added
+- removed
+! changed
+
+== imBlogging 2.0.0 ==
+Status: RC
+Released: 
+
+Added
+* Admin page to import articles, comments, tags (as imTagging categories) and lead images from the News module
+* The News import runs in small steps with a progress bar, can be resumed after an interrupted request and reads the articles by id instead of by offset
+
+Changed
+! Major version bump: requires ImpressCMS 2.0.4 and PHP 8.2 or newer
+
+Fixed
+* Compatibility with ImpressCMS 2.0.4 and PHP 8.2+ (undefined constants, variables and functions, null guards for anonymous users, empty category IN () query, unset [more] offset, admin about/view pages, category filter)
+* Restored the .html.tpl templates and registered the requirements template
+* Missing language constants in the German, Dutch, Persian, Portuguese (BR), Russian and Spanish files (English text used until translated)
+
+== imBlogging 1.2.0 ==
+Status: Beta
+Released: 
+
+Added
+* META title, keywords, description for the index page
+* Read permissions for posts; default permissions. Module update will apply permissions to all existing posts based on groups allowed to view the module
+
+Fixed
+* Compatibility with ImpressCMS 2.0
+
+Language changes
+modinfo.php
+// Configs
++ define('_MI_IMBLOGGING_DEF_VIEW_PERM', 'Default View Permissions');
++ define('_MI_IMBLOGGING_DEF_VIEW_PERM_DSC', 'By default, Who can read posts. Individual posts can be adjusted');
+
+// For IPF Metagen
++ define('_MI_IMBLOGGING_MODNAME_BREADCRUMB', 'Include Module Name in Breadcrumb and Title');
++ define('_MI_IMBLOGGING_MODNAME_BREADCRUMB_DSC', 'Do you want the module name included as part of the paget title?');
++ define('_MI_IMBLOGGING_METADESC', "Module's Meta Description");
++ define('_MI_IMBLOGGING_METADESC_DSC', 'The meta description to be used for the main page of the module');
++ define('_MI_IMBLOGGING_KEYWORDS', 'Default keywords for the module');
++ define('_MI_IMBLOGGING_KEYWORDS_DSC', 'The meta keywords to be used for the main page of the module');
+
+common.php
+// post
++ define("_CO_IMBLOGGING_POST_POST_PUBLISHED_DATE_DSC", "By setting a future date and time, you can schedule when posts appear");
++ define('_CO_IMBLOGGING_POST_READ_PERMISSION', 'Read permission');
++ define('_CO_IMBLOGGING_POST_READ_PERMISSION_DSC', 'Groups that can read this post');
+
+Contributors to this release
+* skenow
+
+== 1.1.1 RC ==
+Added
+- Subscribe to comments for a post
+- Bookmark a post
+- Spotlight block (first post has intro, all others are simple links)
+
+Fixed
+- Notification for a new post when a comment was added
+
+Language changes
+* modinfo.php
++ define("_MI_IMBLOGGING_POST_NOTIFY", "Post");
++ define("_MI_IMBLOGGING_POST_NOTIFY_DSC", "Notification for a single post");
++ define("_MI_IMBLOGGING_POSTSPOTLIGHT", "Recent posts with spotlight");
++ define("_MI_IMBLOGGING_POSTSPOTLIGHTDSC", "Display most recent posts and spotlight the first post");
+
+
+== 1.1 RC ==
+Release Date: 22 May 2013
+
+- Refactored for ImpressCMS 2.0 (will run on 1.3 Final)
+- ImpressCMS 1.3 Final is required to use this module
+
+- posts can be scheduled from the user side
+- meta data can be edited from the user side (admins)
+- RSS autodiscovery meta link added
+
+Language changes
+* admin.php
++- define("_AM_IMBLOGGING_REQUIREMENTS_ICMS_BUILD", "imBlogging requires at least ImpressCMS %s");
+
+* common.php
++- define("_CO_IMBLOGGING_POST_POST_CONTENT_DSC", "Use '[more]' to split your post");
+	
+
+Unreleased: Version 1.0.1 RC
+
+- Implementing RSS feed for latest posts, globally or by poster (malanciault)
+- Implementing RSS image + link on in user side footer (malanciault)
+- Fixing undefined constant WARNING_RC (stranger)
+- Fixing date issues with Jalali calendar (stranger)
+- Fixing issues with RTL (stranger)
+- Fixing archive issues with Jalali calendar (stranger)
+
+
+2008-10-24: Version 1.0 Final
+
+- Fixing undefined constant WARNING_RC (malanciault/stranger)
+- Adding a Submit link in header of the module for users who can post (malanciault)
+
+2008-10-13: Version 1.0 RC
+
+- First public release of the module.
