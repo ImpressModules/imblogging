@@ -8,6 +8,7 @@ Released:
 
 Added
 * Admin page to import articles, comments, tags (as imTagging categories) and lead images from the News module
+* The News import runs in small steps with a progress bar, can be resumed after an interrupted request and reads the articles by id instead of by offset
 
 Changed
 ! Major version bump: requires ImpressCMS 2.0.4 and PHP 8.2 or newer
