@@ -13,7 +13,6 @@ if (!defined("ICMS_ROOT_PATH")) die("Не определен корневой п
 // Module Info
 // The name of this module
 
-global $icmsModule;
 define("_MI_IMBLOGGING_MD_NAME", "imBlogging");
 define("_MI_IMBLOGGING_MD_DESC", "Простой модуль блогов для ImpressCMS");
 
@@ -51,3 +50,12 @@ define("_MI_IMBLOGGING_GLOBAL_POST_PUBLISHED_NOTIFY_SBJ", "[{X_SITENAME}] {X_MOD
 
 // Submit button
 define("_MI_IMBLOGGING_POST_ADD", "Добавить сообщение");
+
+// News import
+define("_MI_IMBLOGGING_IMPORT", "Import");
+
+// TODO: translate
+define('_MI_IMBLOGGING_DEF_VIEW_PERM', 'Default View Permissions');
+define('_MI_IMBLOGGING_DEF_VIEW_PERM_DSC', 'By default, Who can read posts. Individual posts can be adjusted');
+define("_MI_IMBLOGGING_POST_NOTIFY", "Post");
+define("_MI_IMBLOGGING_POST_NOTIFY_DSC", "Notification for a single post");
