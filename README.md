@@ -11,3 +11,6 @@ A simple blogging module for ImpressCMS 1 & 2 that works in conjunction with the
 
 ## How to install
 Copy the contents of the `src/` folder to `modules/imblogging/` in your ImpressCMS installation. Then go to the 'Modules' tab in the administration panel and install the module.
+
+## Building a release
+Run `php bin/build-release.php` (requires the PHP zip extension). The script derives the module name from the repository folder (override with `--name=<dirname>`) and the version from `src/icms_version.php`, and writes `dist/<name>-<version>.zip`.
