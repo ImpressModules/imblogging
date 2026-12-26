@@ -25,20 +25,25 @@ class ImbloggingNewsImporter
     private $postHandler;
 
     /** @var array<int, int> */
-    private array $categoryMap = [];
+    private $categoryMap = [];
 
     /** @var array<int, array{title: string, parent_id: int}> */
-    private array $sprocketsTags = [];
+    private $sprocketsTags = [];
 
-    private bool $importTags;
+    /** @var bool */
+    private $importTags;
 
-    private bool $importComments;
+    /** @var bool */
+    private $importComments;
 
-    private bool $importImages;
+    /** @var bool */
+    private $importImages;
 
-    private ?int $newsModuleId;
+    /** @var int|null */
+    private $newsModuleId;
 
-    private ?string $sourcePrefix;
+    /** @var string|null */
+    private $sourcePrefix;
 
     public function __construct(
         bool $importTags = true,
