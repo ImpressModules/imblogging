@@ -17,11 +17,11 @@ defined("ICMS_ROOT_PATH") || die("ICMS root path not defined");
  * General Information
  */
 $modversion = array(
-	'name'=> _MI_IMBLOGGING_MD_NAME,
+	'name'=> 'imBlogging',
 	'version' => '2.0.0',
 	'description'=> _MI_IMBLOGGING_MD_DESC,
-	'author'=> "The SmartFactory",
-	'credits'=> "INBOX International inc.",
+	'author'=> "fiammybe(David Janssens)",
+	'credits'=> "INBOX International inc., The smartfactory, skenow, qm-b",
 	'help'=> "",
 	'license'=> "GNU General Public License (GPL)",
 	'official'=> 0,
@@ -38,7 +38,7 @@ $modversion = array(
 /**  Development information */
 	'status_version' => "RC",
 	'status' => "RC",
-	'date' => "2024-08-01",
+	'date' => "2026-12-27",
 	'author_word' => "",
 
 	'developer_website_url' => "",
@@ -51,26 +51,16 @@ $modversion = array(
  * Contributors
  */
 $modversion['people']['developers'] = array(
-	"[url=https://www.impresscms.org/userinfo.php?uid=168]marcan[/url] (Marc-Andr&eacute; Lanciault)",
-	"[url=https://www.impresscms.org/userinfo.php?uid=392]stranger[/url] (Sina Asghari)",
-	"[url=https://www.impresscms.org/userinfo.php?uid=69]vaughan[/url]",
+	"[url=https://www.impresscms.org/userinfo.php?uid=168]fiammybe[/url] (David Janssens)",
 	"[url=https://www.impresscms.org/userinfo.php?uid=54]skenow[/url]",
-	"[url=https://www.impresscms.org/userinfo.php?uid=10]sato-san[/url]");
-$modversion['people']['testers'] = array("[url=https://www.impresscms.org/userinfo.php?uid=53]davidl2[/url]",
-	"[url=https://www.impresscms.org/userinfo.php?uid=340]nekro[/url]");
 $modversion['people']['translators'] = array("[url=https://www.impresscms.org/userinfo.php?uid=392]stranger[/url] (Sina Asghari)",
 	"[url=https://www.impresscms.org/userinfo.php?uid=10]sato-san[/url]",
 	"[url=https://www.impresscms.org/userinfo.php?uid=179]McDonald[/url]",
 	"[url=https://www.impresscms.org/userinfo.php?uid=14]GibaPhp[/url]");
-$modversion['people']['documenters'][] = "[url=https://www.impresscms.org/userinfo.php?uid=372]UnderDog[/url]";
-// $modversion['people']['other'][] = "";
-
 /**
  * Manual
  */
-$modversion['manual']['wiki'][] = "<a href='https://www.impresscms.org/modules/simplywiki/index.php?page=ImBlogging' target='_blank'>English</a>";
-$modversion['manual']['wiki'][] = "<a href='https://www.impresscms.org/modules/simplywiki/index.php?page=ImBlogging/es' target='_blank'>Español</a>";
-$modversion['manual']['wiki'][] = "<a href='https://www.impresscms.org/modules/simplywiki/index.php?page=ImBlogging/pt-br' target='_blank'>Português do Brasil</a>";
+$modversion['manual']['wiki'][] = "<a href='https://www.github.com/ImpressModules/imblogging/";
 
 /**
  * Administrative information
