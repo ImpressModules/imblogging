@@ -11,7 +11,7 @@
  *                 are added when present.
  *
  * Cross-platform (Windows, Linux, macOS); needs only PHP 7.4+ with the zip extension.
- * Usage: php bin/build-release.php [--name=<dirname>]
+ * Usage: php bin/build-release.php [--name=<dirname>] [--exclude=<path in src/>]...
  */
 
 declare(strict_types=1);
@@ -73,13 +73,42 @@ function readVersion(string $root): string
         throw new RuntimeException("Cannot read 'version' or 'status_version' from src/icms_version.php");
     }
 
+    if ($status === $version) {
+        $status = '';
+    }
+
     return str_replace(' ', '-', trim($version . ' ' . $status));
+}
+
+/** True when $relative is one of the excluded paths or lies below one (paths relative to src/). */
+function isExcluded(string $relative, array $exclude): bool
+{
+    foreach ($exclude as $path) {
+        if ($relative === $path || strpos($relative, $path . '/') === 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/** Values of every --exclude=<path> argument, relative to src/ (e.g. --exclude=rector.php). */
+function excludes(array $argv): array
+{
+    $paths = [];
+    foreach (array_slice($argv, 1) as $arg) {
+        if (strpos($arg, '--exclude=') === 0) {
+            $paths[] = trim(str_replace('\\', '/', substr($arg, 10)), '/');
+        }
+    }
+
+    return $paths;
 }
 
 /**
  * Adds a directory tree (or single file) to the archive under $target, with forward slashes.
  */
-function addTree(ZipArchive $zip, string $source, string $target): void
+function addTree(ZipArchive $zip, string $source, string $target, array $exclude = []): void
 {
     if (is_file($source)) {
         if (!$zip->addFile($source, $target)) {
@@ -95,7 +124,11 @@ function addTree(ZipArchive $zip, string $source, string $target): void
     );
     $entries = [];
     foreach ($iterator as $item) {
-        $entries[str_replace('\\', '/', $iterator->getSubPathname())] = $item->isDir();
+        $relative = str_replace('\\', '/', $iterator->getSubPathname());
+        if (isExcluded($relative, $exclude)) {
+            continue;
+        }
+        $entries[$relative] = $item->isDir();
     }
     ksort($entries);
     foreach ($entries as $relative => $isDir) {
@@ -130,7 +163,7 @@ try {
     }
 
     $zip->addEmptyDir('modules');
-    addTree($zip, $root . '/src', "modules/$name");
+    addTree($zip, $root . '/src', "modules/$name", excludes($argv));
 
     // Optional redirect stubs: stub/<dir> -> modules/<dir>
     $stubs = is_dir($root . '/stub') ? glob($root . '/stub/*', GLOB_ONLYDIR) : [];
