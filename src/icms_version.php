@@ -52,7 +52,7 @@ $modversion = array(
  */
 $modversion['people']['developers'] = array(
 	"[url=https://www.impresscms.org/userinfo.php?uid=168]fiammybe[/url] (David Janssens)",
-	"[url=https://www.impresscms.org/userinfo.php?uid=54]skenow[/url]",
+	"[url=https://www.impresscms.org/userinfo.php?uid=54]skenow[/url]");
 $modversion['people']['translators'] = array("[url=https://www.impresscms.org/userinfo.php?uid=392]stranger[/url] (Sina Asghari)",
 	"[url=https://www.impresscms.org/userinfo.php?uid=10]sato-san[/url]",
 	"[url=https://www.impresscms.org/userinfo.php?uid=179]McDonald[/url]",
@@ -60,7 +60,7 @@ $modversion['people']['translators'] = array("[url=https://www.impresscms.org/us
 /**
  * Manual
  */
-$modversion['manual']['wiki'][] = "<a href='https://www.github.com/ImpressModules/imblogging/";
+$modversion['manual']['wiki'][] = "<a href='https://github.com/ImpressModules/imblogging' target='_blank'>GitHub</a>";
 
 /**
  * Administrative information
